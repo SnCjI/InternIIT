@@ -1,0 +1,78 @@
+* ============ Phase 2 Rev C - Step 2C: set-point interface + Wavelength PLD500 driver ============
+* Signal chain (laser_channel.kicad_sch, Rev C):
+*   DAC (0-2.5 V) -> gate (74LVC1G08 ENABLE AND LASER_ON + TS5A3159) -> RC 1 k / 2.2 nF
+*   -> OPA197 non-inverting x1.6 (R2 12 k / R3 20 k) -> 100 ohm / 1 nF -> PLD500 Analog Input
+*   PLD500: 100 mA/V, laser anode on +LD supply (+5 V), cathode sunk by the driver.
+* The PLD500 is a sealed module without a SPICE model. This is a behavioural model built only
+* from datasheet numbers (PLD Series datasheet, Rev. A-H, 2019):
+*   - transfer 100 mA/V, bandwidth 100-200 kHz (modelled: single pole 100 kHz, worst case)
+*   - LD Enable: on at 3-5 V; output starts >= 1.5 s after Enable, then 250 ms slow-start ramp
+*   - latching current limit (LIMIT I trimpot, set to 420 mA); reset by toggling LD Enable
+*   - single 5 V supply: compliance 3 V -> needs ~2 V across the driver (headroom)
+*   - mechanical relay shorts the laser while disabled (release time not given: modelled 5 ms)
+*   - LD Enable low switches the output off; the delay is not specified, so it is modelled as slow
+*     (1 ms): the fast switch-off path is the set-point gate in front of the driver
+* -----------------------------------------------------------------------------------------------
+* --- behavioural rail-to-rail op-amp (OPA197 class): GBW 10 MHz, Aol 100 dB, output 5 mV from rails
+.subckt OPARR p n out vcc vee
+G1 0 a p n 1m
+Ra a 0 100Meg
+Ca a 0 15.9p
+Da1 a ca DLIM
+Va1 ca 0 6
+Da2 cb a DLIM
+Va2 cb 0 -1
+Bo o1 0 V = max(min(v(a), v(vcc)-0.005), v(vee)+0.005)
+Ro o1 out 20
+.model DLIM D(Is=1e-14 N=0.05)
+.ends
+.model SWM SW(Ron=0.5 Roff=100Meg Vt=1.65 Vh=0.1)
+.model SWR SW(Ron=0.05 Roff=100Meg Vt=2.5 Vh=0.1)
+.model SWX SW(Ron=1 Roff=1G Vt=2.5 Vh=0.1)
+.model DCL D(Is=1e-12 N=0.2)
+* --- set-point interface; pins: dac gate en ain vp
+.subckt IFACE dac gate en ain vp
+V33 v33 0 3.3
+Band gq 0 V = 3.3*u(v(gate)-1.65)*u(v(en)-1.65)
+S1 dac g1 gq 0 SWM
+S2 g1 0 v33 gq SWM
+Rsl g1 c 1k
+Csl c 0 2.2n
+XU c fb o vp 0 OPARR
+Rf o fb 12k
+Rg fb 0 20k
+Ro o ain 100
+Co ain 0 1n
+.ends
+* --- PLD500 behavioural model; pins: ain en (LD Enable) a (LD anode / +LD supply) k (LD cathode)
+* PRE = seconds the driver has already been enabled at t = 0 (10 = fully started)
+.subckt PLD500 ain en a k params: PRE=10 TSTART=1.5 TRAMP=0.25 ILIM=0.42 HEAD=2.0
+Ben en5 0 V = 5*u(v(en)-3)
+Bnen nen 0 V = 5-v(en5)
+* time since LD Enable (1 V per second), reset while disabled
+Bti 0 tm I = 1m*u(v(en5)-2.5)
+Ctm tm 0 1m IC={PRE}
+Str tm 0 nen 0 SWQ
+.model SWQ SW(Ron=0.1 Roff=1G Vt=2.5 Vh=0.1)
+* delayed disable (output gate 1 ms, relay 5 ms)
+Rd1 nen nd1 1k
+Cd1 nd1 0 1.44u
+Rd2 nen nd2 1k
+Cd2 nd2 0 7.2u
+Bfr fr 0 V = min(max((v(tm)-{TSTART})/{TRAMP},0),1)
+* set point 100 mA/V (1 V = 1 A), single pole at 100 kHz
+Bsp sp0 0 V = 0.1*max(v(ain),0)
+Rsp sp0 sp 1k
+Csp sp 0 1.59n
+* latching current limit: charges 'lat' to ~1 V when the set point exceeds ILIM; cleared by disable
+Blat 0 lat I = 1m*u(v(sp)-{ILIM})
+Clat lat 0 1n
+Dlat lat one DCL
+Vone one 0 1
+Slr lat 0 nd1 0 SWX
+Rlk lat 0 1G
+* output: current sink from the cathode, limited by the supply headroom (compliance)
+Bout k 0 I = v(fr)*(1-u(v(lat)-0.5))*(1-u(v(nd1)-2.5))*v(sp)*min(1,max(0,(v(k)-{HEAD}+0.1)/0.1))
+* mechanical shorting relay across the laser while disabled (after ~5 ms)
+Ssh a k nd2 0 SWR
+.ends

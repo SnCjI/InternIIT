@@ -1,4 +1,4 @@
-# DAC8565 (TI, 16-bit, 4 channels) driver.
+# DAC8565 (TI, 16-bit, 4 channels) driver. Rev C uses two devices on one SPI bus (own SYNC each).
 # Frame (24 bits, MSB first), from the DAC8565 datasheet (SBAS411):
 #   DB23..22 = 0 | DB21 LD1 | DB20 LD0 | DB19 = 0 | DB18..17 DAC select | DB16 PD0 | DB15..0 data
 #   LD1:LD0 = 01 -> single-channel update (write buffer + update that DAC at once)

@@ -1,0 +1,18 @@
+* Step 2C test 3: power-up / slow start. ENABLE rises at 0.1 s with LASER_ON high and the DAC
+* already at 2.244 V (worst case: set point present before the driver starts)
+.include revc.lib
+.include dpss.lib
+V5 v5s 0 5
+Rsup v5s v5 0.05
+Vd dac 0 2.244
+Vg gate 0 3.3
+Ve en 0 PWL(0 0 0.1 0 0.100001 3.3)
+XI dac gate en ain v5 IFACE
+XD ain en v5 k PLD500 params: PRE=0
+XL v5 k popt DPSS params: TAU=10u
+.control
+tran 100u 2.2 0 200u uic
+wrdata t3_start.txt i(v.xl.vs) v(xd.tm) v(xd.fr) v(en)
+quit
+.endc
+.end

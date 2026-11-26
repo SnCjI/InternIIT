@@ -1,0 +1,18 @@
+* Step 2C test 1: DC transfer DAC -> laser current (nominal 5 V; worst case 4.75 V + 2.2 V laser)
+.include revc.lib
+.include dpss.lib
+V5 v5s 0 5
+Rsup v5s v5 0.05
+Vd dac 0 0
+Vg gate 0 3.3
+Ve en 0 3.3
+XI dac gate en ain v5 IFACE
+XD ain en v5 k PLD500 params: PRE=10
+XL v5 k popt DPSS params: TAU=10u
+.control
+dc Vd 0 2.5 0.005
+wrdata t1_nom.txt i(v.xl.vs) v(ain) v(k) v(popt)
+alter V5 dc=4.75
+quit
+.endc
+.end

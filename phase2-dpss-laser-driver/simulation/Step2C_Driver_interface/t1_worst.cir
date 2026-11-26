@@ -1,0 +1,19 @@
+* Step 2C test 1b: compliance worst case - adapter at 4.75 V (-5 %), laser forward voltage 2.2 V
+* (datasheet maximum; the Step 1 model gives 1.94 V at 400 mA, +0.65 ohm adds 0.26 V)
+.include revc.lib
+.include dpss.lib
+V5 v5s 0 4.75
+Rsup v5s v5 0.05
+Rw v5 aw 0.65
+Vd dac 0 0
+Vg gate 0 3.3
+Ve en 0 3.3
+XI dac gate en ain v5 IFACE
+XD ain en v5 k PLD500 params: PRE=10
+XL aw k popt DPSS params: TAU=10u
+.control
+dc Vd 0 2.5 0.005
+wrdata t1_worst.txt i(v.xl.vs) v(ain) v(k) v(aw)
+quit
+.endc
+.end

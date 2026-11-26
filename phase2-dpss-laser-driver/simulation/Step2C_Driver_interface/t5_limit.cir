@@ -1,0 +1,17 @@
+* Step 2C test 5: interface fault - the x1.6 stage output stuck at 4.6 V (460 mA demand) at 1 ms;
+* the PLD500 latching limit (420 mA) must switch the laser off; LD Enable low from 3 ms to 6 ms resets it,
+* and the driver then restarts with its slow start (no current inside this window)
+.include revc.lib
+.include dpss.lib
+V5 v5s 0 5
+Rsup v5s v5 0.05
+Vain ain 0 PWL(0 3.59 1m 3.59 1.001m 4.6)
+Ve en 0 PWL(0 3.3 3m 3.3 3.001m 0 6m 0 6.001m 3.3)
+XD ain en v5 k PLD500 params: PRE=10
+XL v5 k popt DPSS params: TAU=10u
+.control
+tran 1u 8m 0 1u uic
+wrdata t5_limit.txt i(v.xl.vs) v(ain) v(en) v(xd.lat)
+quit
+.endc
+.end

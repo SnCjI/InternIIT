@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "DPSS_Custom")(type "KiCad")(uri "${KIPRJMOD}/DPSS_Custom.kicad_sym")(options "")(descr "PLD500 module"))
+)

@@ -1,6 +1,9 @@
 # Step 4 analysis: shutdown times, latch behaviour and emission indicator for each scenario
 import numpy as np, csv
-NAMES = ['A_designed_typ', 'A_designed_worst', 'B_fixed_interlock', 'C_fixed_key', 'D_fixed_temp', 'E_fixed_watchdog']
+import sys
+REVC = len(sys.argv) > 1 and sys.argv[1] == 'revc'
+NAMES = ['B_revC_interlock', 'C_revC_key', 'D_revC_temp', 'E_revC_watchdog'] if REVC else \
+        ['A_designed_typ', 'A_designed_worst', 'B_fixed_interlock', 'C_fixed_key', 'D_fixed_temp', 'E_fixed_watchdog']
 COLS = ['chain', 'safe', 'en', 'ilas', 'rly', 'iled', 'popt', 'temp', 'rstn', 'frst', 'vset']
 T_EVT, T_BACK, T_RST2 = 6e-3, 9e-3, 11e-3
 
@@ -49,7 +52,7 @@ for n in NAMES:
     r['LED_off_mA'] = at(t, v['iled'], T_EVT + 1e-3) * 1e3
     rows.append(r)
 
-with open('step4_results.csv', 'w', newline='') as f:
+with open('step4c_results.csv' if REVC else 'step4_results.csv', 'w', newline='') as f:
     w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
 fmt = '%-20s %7s %8s %8s %9s %9s %8s %5s %7s %7s %7s %6s'
 print(fmt % ('scenario', 'I0 mA', 'logic us', 'EN us', 'I<10% us', 'I<1% us', 'relay ms', 'S1', 'latch', 'rearm', 'LEDon', 'LEDoff'))

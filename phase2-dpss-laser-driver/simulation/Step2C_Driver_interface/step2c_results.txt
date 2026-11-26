@@ -1,0 +1,11 @@
+T1 DC transfer (5.00 V adapter, Step 1 laser model):
+   0.000 V -> 0.5 mA  0.500 V -> 80.0 mA  1.000 V -> 160.0 mA  2.000 V -> 320.0 mA  2.244 V -> 359.2 mA  2.500 V -> 400.0 mA
+   slope 160.00 mA/V, offset -0.000 mA, max non-linearity 0.0000 mA
+   driver headroom at 400 mA: V(cathode) = 3.04 V (needs >= 2.0 V)
+T1b compliance worst case (4.75 V adapter, laser 2.2 V = model + 0.65 ohm): I(2.5 V) = 400.0 mA, V(cathode) = 2.53 V (needs >= 2.0 V)
+T2 gating at 40 mW (DAC 2.244 V): I_on = 359.0 mA, overshoot 0.000 %
+   rise 10-90 % = 6.40 us (t50 3.32 us); fall 90-10 % = 6.40 us (t50 3.30 us); off current 0.500 mA
+   charge delivered in a 100 us gate = 100.1 % of ideal
+T3 slow start (ENABLE at 0.100 s, set point already present): no current before 1.601 s; 99 % at 1.848 s; max 359.0 mA, overshoot 0.000 %
+T4 ENABLE falls while emitting 359.0 mA: current < 10 % after 7.53 us, < 1 % after 12.93 us
+T5 interface fault (demand 460 mA > 420 mA limit at 1.000 ms): peak 430.2 mA, laser off after 2.89 us; max current 1.1-8 ms (latched, then disabled, then slow start) 0.000 mA

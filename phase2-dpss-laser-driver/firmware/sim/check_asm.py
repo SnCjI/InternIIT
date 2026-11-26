@@ -17,10 +17,10 @@ jmp !x go side 0
 wait 0 gpio 12 side 0
 wait 1 gpio 12 side 0
 go:
-out x, 28 side 0
+out x, 27 side 0
 settle:
 jmp x-- settle side 0
-out pins, 4 side 0
+out pins, 5 side 0
 lead:
 jmp y-- lead side 0
 mov x, isr side 1

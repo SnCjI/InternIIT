@@ -1,5 +1,9 @@
 # Running the real firmware on a virtual Raspberry Pi Pico (Wokwi)
 
+> **Rev B build.** These files and the screenshot are from the four-channel Rev B firmware and pin map.
+> The Rev C firmware (five PLD500 channels, new pin map, I2C ADC) was not re-run in Wokwi; its
+> changes are covered by the unit tests, the PIO emulator and the board model (`python run_all.py`).
+
 Wokwi simulates the Raspberry Pi Pico with MicroPython, PIO, SPI and the USB serial port, so the
 firmware runs unchanged, including `hw_pico.py` (pins, SPI, PIO state machines, synchronized
 start), which the PC simulation does not execute.

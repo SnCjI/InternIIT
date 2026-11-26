@@ -1,0 +1,13 @@
+Using SPARSE 1.3 as Direct Linear Solver
+
+Note: No compatibility mode selected!
+
+
+Circuit: * step 2c test 2: gating at the 40 mw set point (dac 2.244 v -> 359 ma), 100 us pulses / 400 us
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using transient initial conditions
+ Reference value :  5.06976e-04
+No. of Data Rows : 50058
+ngspice-42 done

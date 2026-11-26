@@ -1,6 +1,11 @@
 PHASE 2 - STEP 2: LASER CURRENT-DRIVER CHANNEL (one channel, DJ532-40)
 Author: Julia Isabel Sanchez Cruz
 =====================================================================
+NOTE (Rev C, 2026-11-26): this discrete channel (OPA4197 + NDT3055L sink, -3.3 V rail) is the
+Rev B design. Rev C replaced it with one Wavelength PLD500 module per laser and a 5 V supply;
+see ../Step2C_Driver_interface. This folder is kept because it documents the Rev B design and
+because some results (reverse-voltage clamp with the SS14 diode) still apply.
+
 Design assumptions (pending confirmation from the supervisor)
   - Laser case (= LD anode) may be on a grounded heatsink -> grounded-anode
     topology: the anode is GND and the current is sunk from the cathode into

@@ -48,11 +48,14 @@ for tau in taus:
 ROWS, COLS, PITCH = 4, 5, 0.5          # positions, mm
 MOVE_US = 300_000                       # assumed stage step time (HO-MPC-4H speed to be confirmed)
 SETTLE, LEAD, EXPOSURE, GAP = 2000, 5000, 10_000, 30_000
+LASERS = (1, 2, 3, 4, 5)                # Rev C: five PLD500 channels
+NL = len(LASERS)
 link = SimLink(); hw = link.hw
 drv = DPSSDriver(link)
 link.step(1000)
 drv.reset()
-for ch, ma in zip((1, 2, 3, 4), (300, 280, 320, 250)):
+drv.wait_drivers()                              # PLD500 slow start after RESET (~1.75 s)
+for ch, ma in zip(LASERS, (300, 280, 320, 250, 310)):
     drv.set_current(ch, ma)
 drv.arm()
 for _ in range(150):
@@ -64,32 +67,32 @@ plan = list(snake_positions(ROWS, COLS, PITCH, PITCH))
 moves = []
 t_scan0 = hw.t_us
 for (r, c, x, y) in plan:
-    drv.position([1, 2, 3, 4], wait=True)          # queued before the move
+    drv.position(list(LASERS), wait=True)          # queued before the move
     t_move = hw.t_us
     hw.stage_arrive(t_move + MOVE_US)               # stage raises its BNC trigger on arrival
     moves.append((t_move, t_move + MOVE_US, r, c))
-    drv.wait_frames(4)
+    drv.wait_frames(NL)
 t_scan = (hw.t_us - t_scan0) / 1e6
 drv.disarm()
 fl = hw.frame_log
-assert len(fl) == 4 * len(plan)
+assert len(fl) == NL * len(plan)
 err_settle, err_lead, err_gap = [], [], []
 for i, f in enumerate(fl):
     err_lead.append(abs((f['t_trig'] - f['t_on']) - LEAD))
-    if i % 4 == 0:
-        err_settle.append(abs((f['t_on'] - moves[i // 4][1]) - SETTLE))
+    if i % NL == 0:
+        err_settle.append(abs((f['t_on'] - moves[i // NL][1]) - SETTLE))
     else:
         err_gap.append(abs((f['t_on'] - fl[i - 1]['t_off']) - GAP))
 dark = [f for f in fl if not (f['t_on'] <= f['exp'][0] and f['t_off'] >= f['exp'][1])]
 cur = [hw.dac_log[-1]]
 summary = lead_lines + ['',
-    'Snake-by-row scan (mode B), %d x %d positions, 4 lasers, %d frames' % (ROWS, COLS, len(fl)),
+    'Snake-by-row scan (mode B), %d x %d positions, %d lasers, %d frames' % (ROWS, COLS, NL, len(fl)),
     '  scan time %.2f s (stage step %.0f ms assumed), per position %.1f ms of laser/camera time' % (
         t_scan, MOVE_US / 1e3, (t_scan * 1e6 - len(plan) * MOVE_US) / len(plan) / 1e3),
     '  settle error max %.1f ns, lead error max %.1f ns, gap error max %.1f ns' % (
         max(err_settle) * 1e3, max(err_lead) * 1e3, max(err_gap) * 1e3),
     '  exposures not fully illuminated: %d of %d' % (len(dark), len(fl)),
-    '  laser order per position: %s' % [f['mask'] for f in fl[:4]],
+    '  laser order per position: %s' % [f['mask'] for f in fl[:NL]],
     '  PC events received: %d (FRAME_DONE %d, time stamps %d)' % (
         len(drv.events), sum('FRAME_DONE' in e for e in drv.events), sum(' TS ' in e for e in drv.events)),
     '  snake order: ' + ' '.join('(%d,%d)' % (r, c) for r, c, _, _ in plan)]
@@ -108,15 +111,15 @@ ax0.set_title('(a) Snake-by-row order', fontsize=10, loc='left')
 ax1.set_title('(b) Timeline of the first two positions (simulated board, PC client in the loop)', fontsize=10, loc='left')
 fig.text(0.47, 0.83, 'Simulation settings', fontsize=10, weight='bold')
 fig.text(0.47, 0.62, '\n'.join([
-    '%d x %d positions, pitch %.1f mm, 4 lasers' % (ROWS, COLS, PITCH),
+    '%d x %d positions, pitch %.1f mm, %d lasers' % (ROWS, COLS, PITCH, NL),
     'stage step %.0f ms (assumed, to be confirmed)' % (MOVE_US / 1e3),
     'SETTLE %.0f ms, LEAD %.0f ms, GAP %.0f ms' % (SETTLE / 1e3, LEAD / 1e3, GAP / 1e3),
     'exposure %.0f ms, mode B (board triggers camera)' % (EXPOSURE / 1e3),
     'total scan %.2f s, %d images' % (t_scan, len(fl)),
     'interval error (cycle-accurate PIO check): <= 3.3 ns']), fontsize=9.5, linespacing=1.5)
-t0 = moves[0][0]; tend = fl[7]['t_off'] + 20_000
+t0 = moves[0][0]; tend = fl[2 * NL - 1]['t_off'] + 20_000
 ms = lambda u: (u - t0) / 1e3
-rows = ['Stage moving', 'STAGE_IN', 'LASER_ON1', 'LASER_ON2', 'LASER_ON3', 'LASER_ON4', 'Status Expos']
+rows = ['Stage moving', 'STAGE_IN'] + ['LASER_ON%d' % k for k in LASERS] + ['Status Expos']
 n = len(rows)
 def trace(y0, intervals):
     tt, vv = [0], [0]
@@ -133,9 +136,9 @@ for i, name in enumerate(rows):
         trace(y0, [(b, b + 1000) for a, b, _, _ in moves[:2]])
     elif name.startswith('LASER_ON'):
         k = int(name[-1]) - 1
-        trace(y0, [(f['t_on'], f['t_off']) for f in fl[:8] if f['mask'] == 1 << k])
+        trace(y0, [(f['t_on'], f['t_off']) for f in fl[:2 * NL] if f['mask'] == 1 << k])
     else:
-        trace(y0, [f['exp'] for f in fl[:8]])
+        trace(y0, [f['exp'] for f in fl[:2 * NL]])
 ax1.set_xlim(0, ms(tend)); ax1.set_yticks([]); ax1.set_xlabel('Time (ms)')
 for sp in ('left', 'right', 'top'): ax1.spines[sp].set_visible(False)
 fig.savefig(os.path.join(OUT, 'fig_fw_scan_timeline.png'), dpi=300)

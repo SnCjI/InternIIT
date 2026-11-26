@@ -6,7 +6,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, '../firmware')]
 from sim_board import SimLink
 
-HELP = """Firmware commands (as from the PC): *IDN?  STATUS  RESET  SET 1 200  ARM  ON 1  OFF ALL
+HELP = """Firmware commands (as from the PC): *IDN?  STATUS  RESET  SET 1 200  ARM  ON 1  OFF ALL  (5 channels)
   MODE TRIG  SETTLE 2000  LEAD 5000  GAP 30000  CAMTRIG ON  POS 1,2,3,4  DISARM  LIMIT 1 350 ...
 Simulated hardware (start with !):
   !wait <ms>        let time pass (ramps, frames, heartbeat)
@@ -20,7 +20,7 @@ Note: the firmware expects a command at least every 3 s while armed (heartbeat),
 
 def show_lasers(hw):
     return '  '.join('L%d %s %6.1f mA' % (ch + 1, 'ON ' if (hw.laser_mask() >> ch) & 1 and hw.latch else 'off',
-                                         hw.current_ma(ch)) for ch in range(4)) + '   ENABLE=%d' % hw.latch
+                                         hw.current_ma(ch)) for ch in range(5)) + '   ENABLE=%d' % hw.latch
 
 
 def main():

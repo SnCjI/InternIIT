@@ -1,10 +1,11 @@
 # Hardware layer for the Raspberry Pi Pico 2 (RP2350, MicroPython >= 1.24).
 import time, json
-from machine import Pin, SPI, mem32
+from machine import Pin, SPI, I2C, mem32
 import rp2
 import config as C
 import dpss_pio as PIOX
 from dac8565 import DAC8565
+from ads7830 import ADS7830
 
 PIO0_BASE = 0x50200000          # RP2350 PIO0 registers
 REG_SET_ALIAS = 0x2000          # atomic bit-set alias
@@ -21,6 +22,7 @@ class PicoHW:
         self.frst = Pin(C.PIN_FAULT_RST, Pin.OUT, value=0)
         self.p_enable = Pin(C.PIN_ENABLE, Pin.IN)
         self.p_temp = Pin(C.PIN_TEMP_OK, Pin.IN)
+        self.p_drv_flt = Pin(C.PIN_DRV_FLT, Pin.IN)       # 10 k pull-up on the board
         # trigger inputs read by the PIO ('wait gpio' / 'jmp pin'): set them up as digital inputs
         # (on the board they are driven by the 74LVC1G17 buffers, so no internal pull is needed)
         self.p_stage_in = Pin(C.PIN_STAGE_IN, Pin.IN)
@@ -30,8 +32,12 @@ class PicoHW:
         self.spi = SPI(0, baudrate=10_000_000, polarity=0, phase=1, bits=8, firstbit=SPI.MSB,
                        sck=Pin(C.PIN_DAC_SCLK), mosi=Pin(C.PIN_DAC_DIN))
         self.cam_oe_n = Pin(C.PIN_CAM_OE_N, Pin.OUT, value=1)
-        self.dac = DAC8565(self.spi, Pin(C.PIN_DAC_SYNC, Pin.OUT, value=1))
-        self.dac.init()
+        self.dacs = (DAC8565(self.spi, Pin(C.PIN_DAC_SYNC, Pin.OUT, value=1)),
+                     DAC8565(self.spi, Pin(C.PIN_DAC2_SYNC, Pin.OUT, value=1)))
+        for d in self.dacs:
+            d.init()
+        # --- PLD500 current monitors through the ADS7830 (I2C0) ---
+        self.adc = ADS7830(I2C(0, sda=Pin(C.PIN_I2C_SDA), scl=Pin(C.PIN_I2C_SCL), freq=400_000), C.ADC_ADDR)
         self.mode = 'PC'
         f = C.SYS_CLK_HZ
         self.sm_seq = None
@@ -62,16 +68,23 @@ class PicoHW:
     def fault_rst_pulse(self):
         self.frst.value(1); time.sleep_us(20); self.frst.value(0); time.sleep_us(20)
 
+    def drv_fault(self):
+        return self.p_drv_flt.value() == 0          # a PLD500 latched off at its current limit
+
+    def imon_ma(self, ch):
+        return self.adc.read(ch) * C.ADC_VREF_V / 256 * C.IMON_MA_PER_V
+
     def safe_outputs(self):
         self.set_laser_mask(0)
         for ch in range(C.N_CH):
-            self.dac.write(ch, 0)
+            self.dac_write(ch, 0)
         self.cam_trig_enable(False)
         self.stage_out_enable(False)
 
     # ---- DAC ----
     def dac_write(self, ch, code):
-        self.dac.write(ch, code)
+        dev, out = C.DAC_MAP[ch]
+        self.dacs[dev].write(out, code)
 
     # ---- laser gates ----
     def set_mode(self, mode):

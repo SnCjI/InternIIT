@@ -1,4 +1,4 @@
-"""PC-side client for the DPSS 4-channel driver (Pico 2 firmware).
+"""PC-side client for the DPSS 5-channel driver (Rev C, Pico 2 firmware).
 
 Usage with the real board (USB serial):
     from dpss_client import DPSSDriver
@@ -100,6 +100,15 @@ class DPSSDriver:
     def status(self):
         s = self.cmd('STATUS')
         return dict(kv.split('=', 1) for kv in s.split())
+
+    def wait_drivers(self, timeout_s=5.0, step_us=10_000):
+        """Rev C: after RESET the PLD500 drivers need ~1.75 s (slow start) before ON/POS."""
+        t = 0
+        while self.status().get('drv_ready') != '1':
+            self.poll(step_us); t += step_us
+            if t > timeout_s * 1e6:
+                raise DriverError('drivers did not start')
+        return True
 
     def wait_frames(self, n, timeout_s=10.0, step_us=500):
         """Wait until n 'FRAME_DONE' events arrived (keeps the heartbeat alive)."""

@@ -1,6 +1,7 @@
 # Simulated driver board for the firmware core (virtual time, 1 us resolution).
 # Models: safety chain (key, interlock, TEMP_OK), TPS3823 watchdog, 74LVC2G74 ENABLE latch,
-# DAC8565 writes, LASER_ON gates, the PIO frame sequencer (timing formulas measured in the
+# DAC8565 writes, LASER_ON gates, the five PLD500 drivers (Rev C: slow start, latching current
+# limit, I Monitor, LIM I Status), the PIO frame sequencer (timing formulas measured in the
 # cycle-accurate emulator), time-stamp counters, a stage and a camera.
 import sys, os
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -21,7 +22,13 @@ class SimHW:
         self.key = True; self.interlock = True; self.temp = True
         self.latch = False                       # ENABLE latch (cleared at power-up)
         self.wd_last = 0; self.wd_reset_until = -1
-        self.dac = [0] * 4; self.dac_log = []    # (t_us, ch, code)
+        self.dac = [0] * C.N_CH; self.dac_log = []    # (t_us, ch, code)
+        # PLD500 model (datasheet): output on >= 1.5 s after LD Enable, then 250 ms ramp; latches
+        # off if the set point exceeds the LIMIT I trimpot; I SET trimpot adds to the analog input
+        self.pld_limit_ma = [C.I_DRV_LIMIT_MA] * C.N_CH
+        self.pld_iset_ma = [0.0] * C.N_CH
+        self.pld_latched = [False] * C.N_CH
+        self.t_en_rise = None
         self.mask_pc = 0; self.mode = 'PC'
         self.cam_oe = False; self.stage_oe = False
         self.fifo = []                           # frames waiting (words)
@@ -68,7 +75,13 @@ class SimHW:
     def _update(self):
         if not self.safe_ok():
             self.latch = False                   # CLR of the 74LVC2G74
+        if not self.latch:
+            self.t_en_rise = None                # LD Enable low: PLD500 off, relay shorts the laser
+            self.pld_latched = [False] * C.N_CH  # (toggling LD Enable resets the limit latch)
         self._run_frames()
+        for ch in range(C.N_CH):
+            if self.latch and not self.pld_latched[ch] and self._pld_demand(ch) > self.pld_limit_ma[ch]:
+                self.pld_latched[ch] = True
 
     def enable(self):
         self._update()
@@ -82,11 +95,22 @@ class SimHW:
 
     def fault_rst_pulse(self):
         if self.safe_ok():
+            if not self.latch:
+                self.t_en_rise = self.t_us
             self.latch = True                    # D = 1 clocked in
+
+    def drv_fault(self):
+        self._update()
+        return any(self.pld_latched)
+
+    def imon_ma(self, ch):
+        # ADS7830: 8 bit, 2.5 V reference, I Monitor 200 mA/V -> 1.95 mA steps
+        code = min(255, int(self.current_ma(ch) / C.IMON_MA_PER_V / C.ADC_VREF_V * 256))
+        return code * C.ADC_VREF_V / 256 * C.IMON_MA_PER_V
 
     def safe_outputs(self):
         self.set_laser_mask(0)
-        for ch in range(4):
+        for ch in range(C.N_CH):
             self.dac_write(ch, 0)
         self.cam_trig_enable(False); self.stage_out_enable(False)
 
@@ -112,11 +136,21 @@ class SimHW:
         if not self.laser_log or self.laser_log[-1][1] != m:
             self.laser_log.append((self.t_us, m))
 
+    def _pld_demand(self, ch):
+        """PLD500 set point: analog input (DAC -> gate -> x1.6) plus the I SET trimpot."""
+        on = (self.laser_mask() >> ch) & 1
+        v = self.dac[ch] / 65536 * C.DAC_VREF_V if on else 0.0
+        return v * C.AIN_GAIN * C.PLD_MA_PER_V + self.pld_iset_ma[ch]
+
     def current_ma(self, ch):
-        """Laser current from the hardware model: DAC -> gate (ENABLE AND LASER_ON) -> clamp."""
-        on = self.latch and (self.laser_mask() >> ch) & 1
-        v = self.dac[ch] / 65536 * C.DAC_VREF_V
-        return min(v, 2.5) * C.GM_MA_PER_V if on else 0.0
+        """Laser current from the hardware model: DAC -> gate (ENABLE AND LASER_ON) -> x1.6 ->
+        PLD500 (slow start after LD Enable, latching current limit)."""
+        if not self.latch or self.t_en_rise is None or self.pld_latched[ch]:
+            return 0.0
+        dt = self.t_us - self.t_en_rise - 1_500_000
+        if dt <= 0:
+            return 0.0
+        return min(1.0, dt / 250_000) * self._pld_demand(ch)
 
     # ---------------- PIO frame sequencer (behavioural, cycle formulas from the emulator) -------
     def seq_space(self):
@@ -136,7 +170,7 @@ class SimHW:
         t = self.t_us
         if self.running is None and self.fifo and self.mode == 'TRIG':
             t_put, w = self.fifo.pop(0)
-            settle = (w[3] & 0x0FFFFFFF); mask = (w[3] >> 28) & 0xF
+            settle = (w[3] & 0x07FFFFFF); mask = (w[3] >> 27) & 0x1F
             t0 = max(t_put, getattr(self, 't_free', 0))
             self.running = dict(wait=w[0], lead=w[1], trig=w[2], settle=settle, mask=mask,
                                 t0=t0, phase='wait' if w[0] else 'settle')

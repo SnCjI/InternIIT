@@ -1,0 +1,1363 @@
+(kicad_sch
+	(version 20230121)
+	(generator eeschema)
+	(uuid 47254e14-a7cf-4de8-95c1-c2a9ff578bf8)
+	(paper "A3")
+	(title_block
+		(title "Phase 2 - 5-channel DPSS laser driver, Rev C (top level)")
+		(date "2026-11-26")
+		(rev "C")
+		(company "Julia Isabel Sanchez Cruz - IEEE EMBS SBC Internship 2026")
+		(comment 1 "Phase 2 Rev C: 5 x PLD500, 5 V GSM60A05 supply")
+	)
+	(lib_symbols)
+	(sheet
+		(at 25.4 35.56)
+		(size 101.6 35.56)
+		(fields_autoplaced)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid 0a1786a4-3e10-4710-ab83-223735c67922)
+		(property "Sheetname" "Power"
+			(at 25.4 34.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power.kicad_sch"
+			(at 25.4 71.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "DPSS_Driver_5ch"
+				(path "/47254e14-a7cf-4de8-95c1-c2a9ff578bf8"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 25.4 91.44)
+		(size 101.6 35.56)
+		(fields_autoplaced)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid 3f32012b-498c-4917-a700-f2754e5fbe46)
+		(property "Sheetname" "Safety"
+			(at 25.4 90.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "safety.kicad_sch"
+			(at 25.4 127.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "DPSS_Driver_5ch"
+				(path "/47254e14-a7cf-4de8-95c1-c2a9ff578bf8"
+					(page "4")
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 101.6 152.4)
+			(xy 106.68 152.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 10014a9c-2618-46e5-8ff9-756d898e7226)
+	)
+	(label "DAC1"
+		(at 106.68 152.4 0)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid 39f3597d-0bf7-44ac-b491-fd558189f28c)
+	)
+	(wire
+		(pts
+			(xy 101.6 154.94)
+			(xy 106.68 154.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 7d9282bd-ddd5-43bb-ba95-4cbe936e517b)
+	)
+	(label "DAC2"
+		(at 106.68 154.94 0)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid acaba16e-8696-413a-be7b-4551801c66e5)
+	)
+	(wire
+		(pts
+			(xy 101.6 157.48)
+			(xy 106.68 157.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid c5494ad8-ba43-4116-bebe-2efab08182e4)
+	)
+	(label "DAC3"
+		(at 106.68 157.48 0)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid 7c13b872-2cac-4b1a-a169-91f9b47ed183)
+	)
+	(wire
+		(pts
+			(xy 101.6 160.02)
+			(xy 106.68 160.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid efb29737-d4b1-431a-9fa6-6c0588a686b2)
+	)
+	(label "DAC4"
+		(at 106.68 160.02 0)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid b3767042-90b8-4a64-8adf-8613f09a03fe)
+	)
+	(wire
+		(pts
+			(xy 101.6 162.56)
+			(xy 106.68 162.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 22b659f7-790a-4680-bd3a-7e9d5f06427d)
+	)
+	(label "DAC5"
+		(at 106.68 162.56 0)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid 58253f9f-4fe7-4730-b6ee-588c289b6fef)
+	)
+	(wire
+		(pts
+			(xy 101.6 165.1)
+			(xy 106.68 165.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid f27e8f2e-c6e7-4194-959a-2828d759f3af)
+	)
+	(label "LON1"
+		(at 106.68 165.1 0)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid 5d2a5715-b79e-417d-a2f0-7fce2bb7152e)
+	)
+	(wire
+		(pts
+			(xy 101.6 167.64)
+			(xy 106.68 167.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 47ce2f15-74ed-4882-a163-d4cbb06b7d0f)
+	)
+	(label "LON2"
+		(at 106.68 167.64 0)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid 5901ae5e-8fb6-482c-b2d4-a7c655a46a13)
+	)
+	(wire
+		(pts
+			(xy 101.6 170.18)
+			(xy 106.68 170.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid e04cc7bf-b377-4b48-a7ef-a67fdc7e6370)
+	)
+	(label "LON3"
+		(at 106.68 170.18 0)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid de1305f1-2326-46d7-98b9-acdde3963cb4)
+	)
+	(wire
+		(pts
+			(xy 101.6 172.72)
+			(xy 106.68 172.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 08969f8b-3b00-4922-9b47-05e59b493262)
+	)
+	(label "LON4"
+		(at 106.68 172.72 0)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid e21b3d3f-7206-435e-af20-d3d5d85ae533)
+	)
+	(wire
+		(pts
+			(xy 101.6 175.26)
+			(xy 106.68 175.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 6417ccd2-7e2b-4e41-aaab-dac7c2089e47)
+	)
+	(label "LON5"
+		(at 106.68 175.26 0)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid 79752ed5-db8e-4be7-83f1-56680e30b769)
+	)
+	(wire
+		(pts
+			(xy 101.6 177.8)
+			(xy 106.68 177.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 601b9321-b248-47ad-ab05-e91362dbd06b)
+	)
+	(label "IMON1"
+		(at 106.68 177.8 0)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid 13308273-fc2a-4519-b1d6-08109bacace0)
+	)
+	(wire
+		(pts
+			(xy 101.6 180.34)
+			(xy 106.68 180.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid b4d5adde-3ce8-4506-b0b3-70c141fc0557)
+	)
+	(label "IMON2"
+		(at 106.68 180.34 0)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid cfd79c62-8196-4ed1-8506-a2e2b4ca44e2)
+	)
+	(wire
+		(pts
+			(xy 101.6 182.88)
+			(xy 106.68 182.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 4505fe63-d0e9-41b3-bbdb-30973e550f31)
+	)
+	(label "IMON3"
+		(at 106.68 182.88 0)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid 307c26cf-6fb1-4643-bfc8-8853a7a01d62)
+	)
+	(wire
+		(pts
+			(xy 101.6 185.42)
+			(xy 106.68 185.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 327cdbb6-06e1-41fb-84a9-bf738d9d983b)
+	)
+	(label "IMON4"
+		(at 106.68 185.42 0)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid 428388ea-2e32-45a7-b713-802cb90299d9)
+	)
+	(wire
+		(pts
+			(xy 101.6 187.96)
+			(xy 106.68 187.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 580feb76-caed-43e3-82aa-4b29c369b28b)
+	)
+	(label "IMON5"
+		(at 106.68 187.96 0)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid 07b70cf1-32f2-4f1b-bc88-b21495d8546e)
+	)
+	(sheet
+		(at 25.4 147.32)
+		(size 76.2 106.68)
+		(fields_autoplaced)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid 539a4b95-12c3-4c92-8543-4d2044c003a5)
+		(property "Sheetname" "Controller"
+			(at 25.4 146.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "controller.kicad_sch"
+			(at 25.4 254.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "DAC_OUT1" output
+			(at 101.6 152.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid bf1a9082-c2ba-4637-9a1d-9e7e0e2409c3)
+		)
+		(pin "DAC_OUT2" output
+			(at 101.6 154.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid 05a29a73-c94e-4952-9315-8e9afe78f2e6)
+		)
+		(pin "DAC_OUT3" output
+			(at 101.6 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid 81633fa6-dd22-4d50-bba0-46dbfb9df59e)
+		)
+		(pin "DAC_OUT4" output
+			(at 101.6 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid f229625e-5fa3-40f9-be26-0ae56f1b6d7b)
+		)
+		(pin "DAC_OUT5" output
+			(at 101.6 162.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid 15e49ea7-8c2f-4031-b660-f66d4bd84f7c)
+		)
+		(pin "LASER_ON1" output
+			(at 101.6 165.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid 34a1eb49-d210-4f92-913b-041def1f80d5)
+		)
+		(pin "LASER_ON2" output
+			(at 101.6 167.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid 362e1021-043b-44e3-a62f-7c0b38df7723)
+		)
+		(pin "LASER_ON3" output
+			(at 101.6 170.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid f58d6b1f-20ab-49a6-b1ea-49a3b9de9fec)
+		)
+		(pin "LASER_ON4" output
+			(at 101.6 172.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid 81e64a22-64ed-43bc-b6e1-d64f86156f50)
+		)
+		(pin "LASER_ON5" output
+			(at 101.6 175.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid dad45ff9-3a97-49e0-9f17-b8907274ad1a)
+		)
+		(pin "IMON1" input
+			(at 101.6 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid efeab523-1ce1-434b-9c60-4020e5e4c9df)
+		)
+		(pin "IMON2" input
+			(at 101.6 180.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid 4ef30721-c868-438b-af36-ef054edb5ea2)
+		)
+		(pin "IMON3" input
+			(at 101.6 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid 2b49310f-9203-4cad-bf96-3164e4e1a3fa)
+		)
+		(pin "IMON4" input
+			(at 101.6 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid 69c6443e-8f36-4149-a719-bd81523a1a55)
+		)
+		(pin "IMON5" input
+			(at 101.6 187.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+			(uuid 730097bb-cdd9-426b-ab4f-cc38d0420464)
+		)
+		(instances
+			(project "DPSS_Driver_5ch"
+				(path "/47254e14-a7cf-4de8-95c1-c2a9ff578bf8"
+					(page "3")
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 203.2 20.32)
+			(xy 198.12 20.32)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 3736383d-beff-458a-a1fd-6efe4d9a772e)
+	)
+	(label "DAC1"
+		(at 198.12 20.32 180)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid 251d6591-7048-40c3-b9a3-4d07ee62ce3f)
+	)
+	(wire
+		(pts
+			(xy 203.2 22.86)
+			(xy 198.12 22.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 97f8a5d7-c3e1-4e0a-b5ba-424595cdc579)
+	)
+	(label "LON1"
+		(at 198.12 22.86 180)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid 7f8bd034-9a41-4f6d-8c8f-c2551e5d1116)
+	)
+	(wire
+		(pts
+			(xy 203.2 25.4)
+			(xy 198.12 25.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 61a5c5c2-7bf1-4a50-a1e1-2adbbe4e1c9f)
+	)
+	(label "IMON1"
+		(at 198.12 25.4 180)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid e4d59f3a-f1c2-4590-b30f-68fdec7d8326)
+	)
+	(sheet
+		(at 203.2 15.24)
+		(size 86.36 30.48)
+		(fields_autoplaced)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid a274fdb4-d274-4c69-a938-b9f8fdf0a3d0)
+		(property "Sheetname" "CH1"
+			(at 203.2 14.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "laser_channel.kicad_sch"
+			(at 203.2 46.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "DAC_OUT" input
+			(at 203.2 20.32 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid f4a2265e-2f77-4c74-a667-eede77e5116d)
+		)
+		(pin "LASER_ON" input
+			(at 203.2 22.86 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid 247df1e7-bb2c-4b7f-9ead-d4cffad27a87)
+		)
+		(pin "IMON" output
+			(at 203.2 25.4 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid 60afcfa2-e78d-4589-8155-a578458284bf)
+		)
+		(instances
+			(project "DPSS_Driver_5ch"
+				(path "/47254e14-a7cf-4de8-95c1-c2a9ff578bf8"
+					(page "5")
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 203.2 66.04)
+			(xy 198.12 66.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid caafcd0a-8bfe-4138-a61f-61cfeababfb7)
+	)
+	(label "DAC2"
+		(at 198.12 66.04 180)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid b89d2a66-e079-4c8c-ab98-f278619aa650)
+	)
+	(wire
+		(pts
+			(xy 203.2 68.58)
+			(xy 198.12 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid ed4a8d71-9b4a-4e4c-8b57-895dd77417a8)
+	)
+	(label "LON2"
+		(at 198.12 68.58 180)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid 5612d373-13c3-402c-b6bf-8599d8dcef35)
+	)
+	(wire
+		(pts
+			(xy 203.2 71.12)
+			(xy 198.12 71.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 2ebd862e-3132-4f8d-a52d-ddcb04f7642c)
+	)
+	(label "IMON2"
+		(at 198.12 71.12 180)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid 8d85bdad-a085-40a4-9f07-191c1c987dcd)
+	)
+	(sheet
+		(at 203.2 60.96)
+		(size 86.36 30.48)
+		(fields_autoplaced)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid 451636a8-0075-4218-808c-af26b1524604)
+		(property "Sheetname" "CH2"
+			(at 203.2 60.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "laser_channel.kicad_sch"
+			(at 203.2 92.04 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "DAC_OUT" input
+			(at 203.2 66.04 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid 705c1bc8-e93f-4c62-a344-b38d095f769b)
+		)
+		(pin "LASER_ON" input
+			(at 203.2 68.58 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid 3974aec5-3cfa-4ae8-b915-0c6d5af4a694)
+		)
+		(pin "IMON" output
+			(at 203.2 71.12 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid 4972e3ab-6cf2-4013-96fe-235e745a52be)
+		)
+		(instances
+			(project "DPSS_Driver_5ch"
+				(path "/47254e14-a7cf-4de8-95c1-c2a9ff578bf8"
+					(page "6")
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 203.2 111.76)
+			(xy 198.12 111.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 1ffb163b-d469-4c89-880a-22f14da49088)
+	)
+	(label "DAC3"
+		(at 198.12 111.76 180)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid 6e6fca9f-5e8d-44dd-8750-999f3d94f619)
+	)
+	(wire
+		(pts
+			(xy 203.2 114.3)
+			(xy 198.12 114.3)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 4bcbdaac-ab6d-467c-ba2d-85a19dfe832b)
+	)
+	(label "LON3"
+		(at 198.12 114.3 180)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid 79a43460-1aa6-472c-9c1c-f6e79e2f9925)
+	)
+	(wire
+		(pts
+			(xy 203.2 116.84)
+			(xy 198.12 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 2bf0da33-ebee-4c97-8525-ff886cbe0178)
+	)
+	(label "IMON3"
+		(at 198.12 116.84 180)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid 8955d219-42bb-42eb-a6e8-12c2c81ab6be)
+	)
+	(sheet
+		(at 203.2 106.68)
+		(size 86.36 30.48)
+		(fields_autoplaced)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid 5c89d015-37b1-422c-919b-bf406852fae7)
+		(property "Sheetname" "CH3"
+			(at 203.2 105.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "laser_channel.kicad_sch"
+			(at 203.2 137.76 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "DAC_OUT" input
+			(at 203.2 111.76 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid 37f517ea-a9a3-461f-9453-865e172f69a1)
+		)
+		(pin "LASER_ON" input
+			(at 203.2 114.3 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid 48ae22d5-afeb-467a-bcc7-42ac8b7122c0)
+		)
+		(pin "IMON" output
+			(at 203.2 116.84 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid cac196d9-2a7c-4caf-b2d0-4966b640563c)
+		)
+		(instances
+			(project "DPSS_Driver_5ch"
+				(path "/47254e14-a7cf-4de8-95c1-c2a9ff578bf8"
+					(page "7")
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 203.2 157.48)
+			(xy 198.12 157.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 54690e91-94f9-49a5-ad34-14414a89045e)
+	)
+	(label "DAC4"
+		(at 198.12 157.48 180)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid 2ef5a3bd-21bc-47dd-9b12-32588e795767)
+	)
+	(wire
+		(pts
+			(xy 203.2 160.02)
+			(xy 198.12 160.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid fce58b83-be58-4c47-a4f8-54a1e62e7c9c)
+	)
+	(label "LON4"
+		(at 198.12 160.02 180)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid d6787d96-e1c5-4033-942e-d51e0a74c42e)
+	)
+	(wire
+		(pts
+			(xy 203.2 162.56)
+			(xy 198.12 162.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 2ed609fe-8ada-456d-8aa4-1cd65c5095e7)
+	)
+	(label "IMON4"
+		(at 198.12 162.56 180)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid 5245a7b1-4c6c-4993-aaa0-d0e755cb86fb)
+	)
+	(sheet
+		(at 203.2 152.4)
+		(size 86.36 30.48)
+		(fields_autoplaced)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid 41552beb-499e-4743-b017-0344732dbd48)
+		(property "Sheetname" "CH4"
+			(at 203.2 151.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "laser_channel.kicad_sch"
+			(at 203.2 183.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "DAC_OUT" input
+			(at 203.2 157.48 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid 2a2e62f3-4de6-41eb-8410-737bc3a0db92)
+		)
+		(pin "LASER_ON" input
+			(at 203.2 160.02 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid acc3c63a-5c91-463f-8539-3dc3b0137f54)
+		)
+		(pin "IMON" output
+			(at 203.2 162.56 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid 5803279f-4572-4298-9e9d-5df34295835d)
+		)
+		(instances
+			(project "DPSS_Driver_5ch"
+				(path "/47254e14-a7cf-4de8-95c1-c2a9ff578bf8"
+					(page "8")
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 203.2 203.2)
+			(xy 198.12 203.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 157d95f0-b015-418d-a6be-c52c0dc128dd)
+	)
+	(label "DAC5"
+		(at 198.12 203.2 180)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid fc709fae-35b6-42e7-bfd3-4a108248e29d)
+	)
+	(wire
+		(pts
+			(xy 203.2 205.74)
+			(xy 198.12 205.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 955ba344-9c72-4e87-9590-60023d046462)
+	)
+	(label "LON5"
+		(at 198.12 205.74 180)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid 9d3d6e22-a03b-414e-8315-a4f69680490a)
+	)
+	(wire
+		(pts
+			(xy 203.2 208.28)
+			(xy 198.12 208.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 1dd0ee84-057e-42b4-984e-57b413e44969)
+	)
+	(label "IMON5"
+		(at 198.12 208.28 180)
+		(fields_autoplaced)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid 69456896-8839-464a-b894-da7691251b38)
+	)
+	(sheet
+		(at 203.2 198.12)
+		(size 86.36 30.48)
+		(fields_autoplaced)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid a37dfd2e-fdeb-4689-b4eb-9bda4ca21361)
+		(property "Sheetname" "CH5"
+			(at 203.2 197.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "laser_channel.kicad_sch"
+			(at 203.2 229.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "DAC_OUT" input
+			(at 203.2 203.2 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid 1faea193-e2ca-4354-bfd1-0e301d19237a)
+		)
+		(pin "LASER_ON" input
+			(at 203.2 205.74 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid 5e6f1548-aecf-4b3b-b4ee-62638f25891b)
+		)
+		(pin "IMON" output
+			(at 203.2 208.28 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+			(uuid d069d9e7-2cda-4d5c-930c-b809aa97cab6)
+		)
+		(instances
+			(project "DPSS_Driver_5ch"
+				(path "/47254e14-a7cf-4de8-95c1-c2a9ff578bf8"
+					(page "9")
+				)
+			)
+		)
+	)
+	(text "DPSS LASER DRIVER - PHASE 2, REV C (5 channels: Wavelength PLD500 modules, DJ532-40 + DJ modules TBD)"
+		(at 25.4 254 0)
+		(effects
+			(font
+				(size 2.4 2.4) bold
+			)
+			(justify left bottom)
+		)
+		(uuid ab5510f2-8e90-4a53-a3ea-702a43db30f7)
+	)
+	(text "Host PC (Python GUI, master) <-USB-> Raspberry Pi Pico 2 (MicroPython, PIO trigger timing)."
+		(at 25.4 261.62 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left bottom)
+		)
+		(uuid ceec9db7-27b9-4437-ba54-f9b1e92e604e)
+	)
+	(text "Each CH sheet is the same file (laser_channel.kicad_sch): DAC set point -> gate -> x1.6 -> PLD500 Analog Input (100 mA/V) -> laser."
+		(at 25.4 266.7 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left bottom)
+		)
+		(uuid 9a40809b-55e9-42c5-9d88-48d3def38396)
+	)
+	(text "Rails: +5 V in (MEAN WELL GSM60A05-P1J, 6 A, medical) feeds the PLD500 modules and the logic; +3V3 from the Pico."
+		(at 25.4 274.32 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left bottom)
+		)
+		(uuid c9816619-6c4c-42fb-bacf-24fe8f3f0582)
+	)
+	(text "Fit 4 or 5 PLD500 modules: an empty channel stays disabled (set point 0, no module)."
+		(at 25.4 279.4 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left bottom)
+		)
+		(uuid 91fe95a0-3321-4dce-a9cd-e81c812ab050)
+	)
+	(text "Safety: ENABLE = key AND interlock AND TEMP_OK AND watchdog, latched; gates all channels in hardware."
+		(at 25.4 284.48 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left bottom)
+		)
+		(uuid f9a5be74-80e5-4986-8895-12e645925e6f)
+	)
+	(text "Camera (PCO.panda 4.2 bi) is only read through a protected buffer; camera trigger output disabled by default (JP1 open)."
+		(at 25.4 289.56 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left bottom)
+		)
+		(uuid a11330ad-4476-4044-a393-7acf4671c800)
+	)
+	(text "Reference designators: CHk -> k01..k99, Power 6xx, Safety 7xx, Controller 8xx."
+		(at 25.4 297.18 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left bottom)
+		)
+		(uuid 076e1a78-e178-4915-a3e9-97befe92dae3)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+)

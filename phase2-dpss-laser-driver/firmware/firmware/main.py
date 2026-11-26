@@ -1,4 +1,4 @@
-# DPSS 4-channel laser driver - Pico 2 main program (MicroPython).
+# DPSS 5-channel laser driver (Rev C) - Pico 2 main program (MicroPython).
 # The PC (supervisor's Python interface) is the master: it sends one text command per line over
 # USB CDC serial and receives "OK ...", "ERR ..." or asynchronous "EVT ..." lines.
 import sys, select, time

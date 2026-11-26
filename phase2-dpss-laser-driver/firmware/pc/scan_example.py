@@ -30,16 +30,17 @@ class CameraPlaceholder:
         raise NotImplementedError
 
 
-def run_scan(drv, stage, camera, plan, lasers=(1, 2, 3, 4), currents_ma=None,
+def run_scan(drv, stage, camera, plan, lasers=(1, 2, 3, 4, 5), currents_ma=None,
              settle_us=2000, lead_us=5000, exposure_us=10_000, board_triggers_camera=False):
-    currents_ma = currents_ma or {1: 300.0, 2: 300.0, 3: 300.0, 4: 300.0}
+    currents_ma = currents_ma or {ch: 300.0 for ch in lasers}
     drv.reset()                                   # operator closed key + interlock
+    drv.wait_drivers()                            # PLD500 slow start (~1.75 s)
     for ch in lasers:
         drv.set_current(ch, currents_ma[ch])
     drv.arm()
     drv.mode('TRIG')
     drv.settle(settle_us); drv.lead(lead_us)
-    if board_triggers_camera:                     # mode B (needs JP501 closed and the camera
+    if board_triggers_camera:                     # mode B (needs JP801 closed and the camera
         drv.camera_trigger(True)                  # in external trigger mode)
     camera.arm_for(len(lasers), exposure_us, external_trigger=board_triggers_camera)
     images = []

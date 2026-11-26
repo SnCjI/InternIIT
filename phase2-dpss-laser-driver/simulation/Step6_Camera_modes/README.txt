@@ -6,7 +6,7 @@ Question
 Who triggers the PCO.panda 4.2 bi exposure?
   Mode A: the PC, by software (PCO SDK), as the supervisor controls the camera.
           The board does not drive the camera input at all; it only reads Status Expos.
-  Mode B: the board, through the camera trigger input (SMA #1), using CAM_TRIG + JP501.
+  Mode B: the board, through the camera trigger input (SMA #1), using CAM_TRIG + JP801.
 In both modes the board switches each laser on LEAD before the exposure and off at the
 falling edge of Status Expos, so every image belongs to exactly one laser.
 
@@ -54,7 +54,7 @@ Reading the table:
   on how well the PC software is timed. Its exposure timing varies by milliseconds, but the
   board time stamps record the true times in both modes.
 - Camera safety: mode A has no electrical connection to the camera trigger input. Mode B
-  drives it through the protected buffer (74LVC1G125, CAM_OE_N, JP501, pulse <= 100 us,
+  drives it through the protected buffer (74LVC1G125, CAM_OE_N, JP801, pulse <= 100 us,
   period >= 25 ms); camera input is 3.3 V LVTTL, 5 V tolerant.
 
 Important finding for both modes: Status Expos signal timing

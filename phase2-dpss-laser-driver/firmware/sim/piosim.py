@@ -10,7 +10,7 @@ from collections import deque
 F = C.SYS_CLK_HZ
 NS = 1e9 / F          # ns per cycle
 
-OUT_MASK = (0xF << C.PIN_LASER_ON_BASE) | (1 << C.PIN_CAM_TRIG)
+OUT_MASK = (((1 << C.N_CH) - 1) << C.PIN_LASER_ON_BASE) | (1 << C.PIN_CAM_TRIG)
 
 
 def run_frames(frames, t_stage_cyc=None, cam_delay_cyc=0, cam_exp_cyc=0, max_cyc=2_000_000,
@@ -44,7 +44,7 @@ def run_frames(frames, t_stage_cyc=None, cam_delay_cyc=0, cam_exp_cyc=0, max_cyc
     def stop(op, st):
         return st.clock >= max_cyc or n_done[0] >= len(frames)
     for before, after in emulate(prog.opcodes, stop_when=stop, initial_state=init, input_source=inputs,
-                                 shift_osr_right=True, out_base=C.PIN_LASER_ON_BASE, out_count=4,
+                                 shift_osr_right=True, out_base=C.PIN_LASER_ON_BASE, out_count=C.N_CH,
                                  side_set_base=C.PIN_CAM_TRIG, side_set_count=1,
                                  wrap_target=prog.wrap_target, wrap_top=prog.wrap):
         trace.append((after.clock, after.pin_values))

@@ -11,4 +11,5 @@ for name, cmd in steps:
     r = subprocess.run(cmd, cwd=HERE, capture_output=True, text=True)
     report.append('=' * 70 + '\n' + name + '   [exit %d]\n' % r.returncode + '=' * 70 + '\n' + r.stdout + r.stderr)
     print(name, 'OK' if r.returncode == 0 else 'FAILED')
-open(os.path.join(R, 'verification_report.txt'), 'w').write('\n'.join(report))
+text = '\n'.join(report).replace(HERE, 'firmware')   # no absolute paths in the report
+open(os.path.join(R, 'verification_report.txt'), 'w').write(text)

@@ -1,0 +1,17 @@
+* Step 2C test 2: gating at the 40 mW set point (DAC 2.244 V -> 359 mA), 100 us pulses / 400 us
+.include revc.lib
+.include dpss.lib
+V5 v5s 0 5
+Rsup v5s v5 0.05
+Vd dac 0 2.244
+Vg gate 0 PULSE(0 3.3 100u 10n 10n 100u 400u)
+Ve en 0 3.3
+XI dac gate en ain v5 IFACE
+XD ain en v5 k PLD500 params: PRE=10
+XL v5 k popt DPSS params: TAU=10u
+.control
+tran 20n 1.0m 0 20n uic
+wrdata t2_gate.txt i(v.xl.vs) v(ain) v(gate) v(popt) v(xi.c)
+quit
+.endc
+.end

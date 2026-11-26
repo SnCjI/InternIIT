@@ -15,15 +15,14 @@ def board():
     return link, link.hw, drv
 
 
-def armed(ma=(300, 300, 300, 300)):
+def armed(ma=(300, 300, 300, 300, 300)):
     link, hw, drv = board()
     link.step(1000)
     drv.reset()
     for i, m in enumerate(ma):
         drv.set_current(i + 1, m)
     drv.arm()
-    for _ in range(200):           # let the ramps finish (>= 100 ms)
-        link.step(1000)
+    drv.wait_drivers()             # PLD500 slow start (>= 1.5 s + 250 ms); ramps finish meanwhile
     return link, hw, drv
 
 
@@ -48,7 +47,7 @@ def test_current_scaling():
 # ---------------- S4: fail-safe power-up ----------------
 def test_power_up_safe():
     link, hw, drv = board()
-    assert hw.dac == [0, 0, 0, 0] and hw.laser_mask() == 0
+    assert hw.dac == [0] * 5 and hw.laser_mask() == 0
     assert hw.cam_oe is False and hw.stage_oe is False
     assert hw.latch is False                            # ENABLE low until RESET
     st = drv.status()
@@ -87,8 +86,7 @@ def test_on_refused_while_ramping():
     link.step(1000); drv.reset(); drv.set_current(2, 300); drv.arm()
     with pytest.raises(DriverError):
         drv.on(2)
-    for _ in range(150):
-        link.step(1000)
+    drv.wait_drivers()
     drv.on(2)
     assert hw.laser_mask() == 0b0010
     assert abs(hw.current_ma(1) - 300) < 0.01
@@ -103,13 +101,13 @@ def test_interlock_opens_while_emitting():
     assert hw.current_ma(0) == 0.0                      # hardware: ENABLE low at once
     link.step(1000)
     assert drv.status()['state'] == 'FAULT'
-    assert hw.dac == [0, 0, 0, 0] and hw.laser_mask() == 0
+    assert hw.dac == [0] * 5 and hw.laser_mask() == 0
     hw.interlock = True
     link.step(1000)
     assert drv.status()['state'] == 'FAULT'             # stays latched until RESET
     drv.reset()
     assert drv.status()['state'] == 'ARMED'
-    assert drv.status()['set_ma'] == '0.00,0.00,0.00,0.00'   # set points must be sent again
+    assert drv.status()['set_ma'] == '0.00,0.00,0.00,0.00,0.00'   # set points must be sent again
 
 
 def test_usb_heartbeat_timeout():
@@ -169,21 +167,21 @@ def test_frames_timing_mode_b():
     drv.mode('TRIG'); drv.settle(2000); drv.lead(5000); drv.trig_width(10); drv.gap(30000)
     drv.camera_trigger(True)
     hw.cam_exposure_us = 8000
-    drv.position([1, 2, 3, 4])
+    drv.position([1, 2, 3, 4, 5])
     t_stage = hw.t_us + 3000
     hw.stage_arrive(t_stage)
-    drv.wait_frames(4)
+    drv.wait_frames(5)
     fl = hw.frame_log
-    assert len(fl) == 4
+    assert len(fl) == 5
     f0 = fl[0]
     assert abs((f0['t_on'] - t_stage) - 2000) < 0.01        # settle exact (< 10 ns)
     assert abs((f0['t_trig'] - f0['t_on']) - 5000) < 0.01   # lead exact
     for a, b in zip(fl, fl[1:]):
         assert abs((b['t_on'] - a['t_off']) - 30000) < 0.02  # camera read-out gap
     masks = [f['mask'] for f in fl]
-    assert masks == [1, 2, 4, 8]
+    assert masks == [1, 2, 4, 8, 16]                        # five channels (Rev C)
     ts = [e for e in drv.events if 'TS EXPOS_START' in e]
-    assert len(ts) == 4
+    assert len(ts) == 5
 
 
 def test_exposure_timeout_fault():
@@ -214,3 +212,55 @@ def test_timestamp_decoder_cycle_accurate():
 def test_timestamp_wrap_marker_ignored():
     d = K.TsDecoder()
     assert d.feed(0xFFFFFFFF) is None
+
+
+# ---------------- Rev C: commercial PLD500 drivers ----------------
+def test_dac_map_five_channels():
+    assert len(C.DAC_MAP) == C.N_CH == 5
+    assert C.DAC_MAP[4] == (1, 0)                       # channel 5 on DAC 2, output A
+    assert abs(C.GM_MA_PER_V - C.AIN_GAIN * C.PLD_MA_PER_V) < 1e-9
+    assert abs(K.code_to_ma(0xFFFF) * (65536 / 65535) - C.I_HW_CLAMP_MA) < 1e-6
+    assert C.I_DRV_LIMIT_MA > C.I_HW_CLAMP_MA            # driver limit only trips on a real fault
+
+
+def test_driver_slow_start():
+    link, hw, drv = board()
+    link.step(1000); drv.reset(); drv.set_current(1, 300); drv.arm()
+    for _ in range(200):
+        link.step(1000)                                  # ramp done, drivers still starting
+    with pytest.raises(DriverError):
+        drv.on(1)                                        # refused during the PLD500 slow start
+    assert drv.status()['drv_ready'] == '0'
+    drv.wait_drivers()
+    t_ready = hw.t_us - hw.t_en_rise
+    assert t_ready >= C.DRV_START_MS * 1000 - 1000
+    drv.on(1)
+    assert abs(hw.current_ma(0) - 300) < 0.01           # driver fully on after the 250 ms ramp
+
+
+def test_driver_current_limit_fault():
+    link, hw, drv = armed()
+    hw.pld_limit_ma[2] = 250                             # LIMIT I trimpot set too low on channel 3
+    drv.on(3)                                            # 300 mA demand -> PLD500 latches off
+    link.step(1000); link.step(1000)
+    assert drv.status()['fault'] == 'DRIVER_CURRENT_LIMIT'
+    assert hw.laser_mask() == 0 and hw.dac == [0] * 5
+
+
+def test_driver_current_without_setpoint():
+    link, hw, drv = armed()
+    hw.pld_iset_ma[4] = 60                               # I SET trimpot of channel 5 not at zero
+    for _ in range(C.IMON_PERIOD_MS + 20):
+        link.step(1000)
+    assert drv.status()['fault'] == 'DRIVER_CURRENT_WITHOUT_SETPOINT_CH5'
+    assert hw.laser_mask() == 0 and hw.dac == [0] * 5
+
+
+def test_imon_reported():
+    link, hw, drv = armed()
+    drv.on(2)
+    for _ in range(C.IMON_PERIOD_MS + 20):
+        link.step(1000)
+    im = [float(v) for v in drv.status()['imon_ma'].split(',')]
+    assert abs(im[1] - 300) <= 2.0                       # ADS7830: 1.95 mA per LSB
+    assert max(im[0], im[2], im[3], im[4]) == 0

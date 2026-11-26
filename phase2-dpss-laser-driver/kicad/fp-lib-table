@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "DPSS_Custom")(type "KiCad")(uri "${KIPRJMOD}/DPSS_Custom.pretty")(options "")(descr "PLD500 footprint"))
+)

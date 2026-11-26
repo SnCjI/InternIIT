@@ -63,7 +63,7 @@ class CamHW(SimHW):
         t = self.t_us
         if self.running is None and self.fifo and self.mode == 'TRIG':
             t_put, w = self.fifo.pop(0)
-            settle = (w[3] & 0x0FFFFFFF); mask = (w[3] >> 28) & 0xF
+            settle = (w[3] & 0x07FFFFFF); mask = (w[3] >> 27) & 0x1F     # Rev C: 5 LASER_ON bits
             t0 = max(t_put, getattr(self, 't_free', 0))
             self.running = dict(wait=w[0], lead=w[1], trig=w[2], settle=settle, mask=mask,
                                 t0=t0, phase='wait' if w[0] else 'settle')
@@ -128,7 +128,7 @@ def pc_model(name, rng):
 def run_scan(mode, seed, expos='overall', exposure_us=EXPOSURE, rows=ROWS, cols=COLS):
     rng = np.random.default_rng(seed)
     hw = CamHW(rng, expos, exposure_us); link = SimLink(hw); drv = DPSSDriver(link)
-    link.step(1000); drv.reset()
+    link.step(1000); drv.reset(); drv.wait_drivers()     # Rev C: PLD500 slow start
     for ch, ma in zip((1, 2, 3, 4), CURRENTS):
         drv.set_current(ch, ma)
     drv.arm()

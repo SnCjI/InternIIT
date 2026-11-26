@@ -70,9 +70,30 @@ fig_s4_interlock.png interlock opening: as drawn (typ / worst) vs fix
 fig_s4_sequence.png  full sequence with the fix: fault, latch, re-arm, relay, LED
 fig_s4_paths.png     current turn-off for watchdog, TEMP_OK and key/interlock
 
+Rev C (PLD500 channel, 2026-11-26)
+----------------------------------
+The chain itself is the Rev B one (C701 10 nF + 74LVC2G17). In Rev C, ENABLE also drives the
+PLD500 LD Enable input (74AHCT1G125), and the laser channel is the Step 2C model (gate + x1.6
+interface + PLD500, laser anode on +5 V). gen_s4c.py writes B/C/D/E_revC_*.cir.
+
+Scenario            ENABLE low   I < 10 %   I < 1 %    PLD500 relay   S1 (<= 1 ms)
+B_revC_interlock      144 us      151 us     157 us     n/a *         PASS
+C_revC_key            144 us      151 us     157 us     n/a *         PASS
+D_revC_temp            43 us       51 us      57 us      4.99 ms       PASS
+E_revC_watchdog      0.02 us        8 us      13 us      4.95 ms       PASS
+* The modelled relay closes ~5 ms after LD Enable falls; here FAULT_RST re-arms at 11 ms,
+  just before that, so the relay never closes in these two runs (the current is already 0).
+Latched until FAULT_RST and re-arm OK in all cases; emission LED 9.2 mA on, 0 mA off.
+The current is already zero when the PLD500 relay closes, so there is no discharge spike.
+Results: step4c_results.csv.
+
 How to run (Linux or WSL, ngspice 42 with XSPICE)
 -------------------------------------------------
 python3 gen_s4.py
 for f in *.cir; do ngspice -b $f > ${f%.cir}.log; done
 python3 analyze4.py
 python3 plots4.py
+# Rev C
+python3 gen_s4c.py
+for f in *_revC_*.cir; do ngspice -b $f > ${f%.cir}.log; done
+python3 analyze4.py revc

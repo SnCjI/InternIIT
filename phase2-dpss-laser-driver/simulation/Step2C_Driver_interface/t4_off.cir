@@ -1,0 +1,18 @@
+* Step 2C test 4: switch-off paths while emitting 359 mA (driver started)
+*  (a) ENABLE falls at 1.0 ms (safety chain): set point gated to 0 AND LD Enable low (relay)
+.include revc.lib
+.include dpss.lib
+V5 v5s 0 5
+Rsup v5s v5 0.05
+Vd dac 0 2.244
+Vg gate 0 3.3
+Ve en 0 PWL(0 3.3 1m 3.3 1.000002m 0)
+XI dac gate en ain v5 IFACE
+XD ain en v5 k PLD500 params: PRE=10
+XL v5 k popt DPSS params: TAU=10u
+.control
+tran 10n 1.2m 0 50n uic
+wrdata t4_off.txt i(v.xl.vs) v(ain) v(en) v(popt)
+quit
+.endc
+.end

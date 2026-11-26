@@ -12,6 +12,11 @@
 #   READY    PC sent ARM, set points ramped to their values, laser gates closed
 #   EMITTING at least one LASER_ON line high (manual ON, or a hardware frame running)
 #   FAULT    latched; cleared by RESET only when the chain is closed again
+#
+# Rev C: each laser has a commercial Wavelength PLD500 driver. ENABLE also drives the PLD500
+# 'LD Enable' input, so after every re-arm the drivers need DRV_START_MS (slow start) before a
+# laser may be switched on. The firmware also watches the drivers: 'LIM I Status' (DRV_FLT) and
+# the 'I Monitor' outputs (ADS7830).
 import config as C
 import dpss_pio as PIOX
 
@@ -85,6 +90,9 @@ class Controller:
         self.t_last_ramp = hw.ticks_ms()
         self.t_last_wdi = hw.ticks_ms()
         self.wdi_hold = False
+        self.t_enabled = None                           # when ENABLE (= PLD500 LD Enable) rose
+        self.t_last_imon = hw.ticks_ms()
+        self.imon = [0.0] * C.N_CH
         self.ts_stage = TsDecoder()
         self.ts_expos = TsDecoder()
         lim = hw.load_limits()
@@ -121,6 +129,10 @@ class Controller:
     def chain_ok(self):
         return self.hw.enable() and self.hw.temp_ok()
 
+    def drivers_ready(self):
+        return self.t_enabled is not None and \
+            self.hw.ticks_diff(self.hw.ticks_ms(), self.t_enabled) >= C.DRV_START_MS
+
     # ------------------------------------------------------------------ periodic work
     def tick(self):
         hw = self.hw
@@ -133,10 +145,12 @@ class Controller:
         if self.state == OFF:
             if en and tok:
                 self.state = ARMED
+                self.t_enabled = now
                 self.say('EVT ARMED')
         elif self.state == ARMED:
             if not (en and tok):
                 self.state = OFF
+                self.t_enabled = None
                 self.say('EVT OFF chain open')
                 self._all_off_now()
         elif self.state in (READY, EMITTING):
@@ -146,6 +160,18 @@ class Controller:
                 self.fault('CHAIN_OPEN')
             elif hw.ticks_diff(now, self.t_last_cmd) > C.HEARTBEAT_MS:
                 self.fault('USB_TIMEOUT')
+        # commercial drivers (Rev C): latched current limit and current without a set point
+        if self.state in (ARMED, READY, EMITTING) and self.drivers_ready():
+            if hw.drv_fault():
+                self.fault('DRIVER_CURRENT_LIMIT')
+            elif hw.ticks_diff(now, self.t_last_imon) >= C.IMON_PERIOD_MS:
+                self.t_last_imon = now
+                self.imon = [hw.imon_ma(ch) for ch in range(C.N_CH)]
+                if not hw.laser_mask() and not self.frames_running:
+                    for ch in range(C.N_CH):
+                        if self.imon[ch] > C.IMON_IDLE_MAX_MA:
+                            self.fault('DRIVER_CURRENT_WITHOUT_SETPOINT_CH%d' % (ch + 1))
+                            break
         # set-point ramps (E5)
         if self.state in (READY, EMITTING, ARMED) and hw.ticks_diff(now, self.t_last_ramp) >= C.RAMP_STEP_MS:
             steps = hw.ticks_diff(now, self.t_last_ramp) // C.RAMP_STEP_MS
@@ -228,10 +254,11 @@ class Controller:
         ma = ','.join('%.2f' % code_to_ma(c) for c in self.code_now)
         sp = ','.join('%.2f' % v for v in self.set_ma)
         lim = ','.join('%.1f' % v for v in self.limit_ma)
-        return ('state=%s mode=%s enable=%d temp_ok=%d i_ma=%s set_ma=%s limit_ma=%s on=%d camtrig=%d '
-                'settle_us=%d lead_us=%d trig_us=%d gap_us=%d frames_done=%d fault=%s' % (
-                    self.state, self.mode, self.hw.enable(), self.hw.temp_ok(), ma, sp, lim,
-                    self.mask_on | self.hw.laser_mask(), self.cam_trig_enabled, self.settle_us,
+        imon = ','.join('%.0f' % v for v in self.imon)
+        return ('state=%s mode=%s enable=%d temp_ok=%d drv_ready=%d i_ma=%s set_ma=%s limit_ma=%s imon_ma=%s '
+                'on=%d camtrig=%d settle_us=%d lead_us=%d trig_us=%d gap_us=%d frames_done=%d fault=%s' % (
+                    self.state, self.mode, self.hw.enable(), self.hw.temp_ok(), self.drivers_ready(), ma, sp,
+                    lim, imon, self.mask_on | self.hw.laser_mask(), self.cam_trig_enabled, self.settle_us,
                     self.lead_us, self.trig_us, self.gap_us, self.frames_done, self.fault_reason or '-'))
 
     def cmd_SET(self, ch, ma):
@@ -284,6 +311,8 @@ class Controller:
             raise CmdError('not ARMed')
         if self.code_now[ch] != self.code_target[ch]:
             raise CmdError('set point still ramping')
+        if not self.drivers_ready():
+            raise CmdError('drivers starting (PLD500 slow start)')
         self.mask_on |= 1 << ch
         self.hw.set_laser_mask(self.mask_on)
         self.state = EMITTING
@@ -320,7 +349,7 @@ class Controller:
         return v
 
     def cmd_SETTLE(self, us):
-        self.settle_us = self._us_arg(us, 0, 1_000_000); return None
+        self.settle_us = self._us_arg(us, 0, 800_000); return None
 
     def cmd_LEAD(self, us):
         self.lead_us = self._us_arg(us, 0, 1_000_000); return None
@@ -329,7 +358,7 @@ class Controller:
         self.trig_us = self._us_arg(us, 1, C.CAM_TRIG_MAX_US); return None
 
     def cmd_GAP(self, us):
-        self.gap_us = self._us_arg(us, 0, 1_000_000); return None
+        self.gap_us = self._us_arg(us, 0, 800_000); return None
 
     def cmd_CAMTRIG(self, onoff):
         on = onoff.upper() == 'ON'
@@ -339,7 +368,7 @@ class Controller:
             raise CmdError('not ARMed')
         self.cam_trig_enabled = on
         self.hw.cam_trig_enable(on)
-        return 'jumper JP501 must also be closed' if on else None
+        return 'jumper JP801 must also be closed' if on else None
 
     def _frame(self, ch, wait_stage, settle_us):
         f = C.SYS_CLK_HZ
@@ -359,6 +388,8 @@ class Controller:
             raise CmdError('POS only in MODE TRIG')
         if self.state not in (READY, EMITTING):
             raise CmdError('not ARMed')
+        if not self.drivers_ready():
+            raise CmdError('drivers starting (PLD500 slow start)')
         lst = [self._ch(c) for c in chans.split(',')]
         if self.cam_trig_enabled and self.gap_us + self.lead_us < C.CAM_MIN_PERIOD_US:
             raise CmdError('gap+lead below camera minimum period %d us' % C.CAM_MIN_PERIOD_US)
@@ -400,6 +431,7 @@ class Controller:
         self.fault_reason = ''
         self.set_ma = [0.0] * C.N_CH
         self.state = ARMED
+        self.t_enabled = self.hw.ticks_ms()
         self.say('EVT ARMED')
         return None
 
