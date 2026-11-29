@@ -34,7 +34,7 @@ At the Phase 2 review my supervisor asked for two changes: **a different power s
 | Board | 170 × 120 mm | 202 × 150 mm |
 | Worst stress | −3.3 V converter at 77 % | Adapter at 43 %, every part ≤ 50 % |
 
-The firmware, the safety chain, the camera interface and the timing are the same design, and everything was verified again for Rev C. Rev B is still in the Git history (tag `rev-b`).
+The firmware, the safety chain, the camera interface and the timing are the same design, and everything was verified again for Rev C. Rev B is still in the Git history (commit `eebac19`, "Rewrite the main README…").
 
 ---
 
